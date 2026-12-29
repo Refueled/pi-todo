@@ -1,73 +1,88 @@
 # pi-todo
 
-A standalone Pi and Pi-Bolt extension for long-running goals. Create a plan with one Markdown list, expand it as you learn more, and see progress above the editor. The default guidance skips routine requests like “commit and push”.
+Track long-running work in [Pi](https://github.com/earendil-works/pi) and [Pi-Bolt](https://github.com/opensec-git/Pi-Bolt) with a live checklist above the editor. Your agent can break a goal into subtasks as it works, and you can see what’s done, what’s active, and what’s left.
 
-## Install and update
+```text
+Todos (2/5)
+◐ Speed up search [2/4]
+  ✓ Measure baseline latency
+  ◐ Reduce database calls [1/2]
+    ✓ Find duplicate queries
+    ◐ Batch lookups
+  ○ Compare p95 latency
+○ Document results
+```
 
-Remove any other provider of the `todo` tool first. Install from the default branch, without a pinned ref:
+Progress counts individual tasks, not their headings. In this example, finishing **Batch lookups** also completes **Reduce database calls**. If the agent reopens that task, both parent goals reflect the change.
+
+## Install
+
+Choose the command for your CLI. If another extension already provides the `todo` tool, disable or remove it first.
+
+**Pi**
+
+```sh
+pi install git:github.com/Refueled/pi-todo
+```
+
+**Pi-Bolt**
 
 ```sh
 pi-bolt install git:github.com/Refueled/pi-todo
 ```
 
-Start a new session and run `/todos`. Press `Ctrl+Shift+T` to collapse or expand the panel.
+Restart your session and run `/todos` to check that the extension loaded. The panel appears when the agent creates a plan.
 
-```sh
-# Update just this extension
-pi-bolt update git:github.com/Refueled/pi-todo
+## Try it
 
-# Or update all extensions and Pi-Bolt together
-pi-bolt update --all
+Ask the agent in plain language:
+
+> Track the search performance work as a checklist. Measure the baseline, investigate duplicate queries, and compare p95 latency before and after. Add subtasks as you find them.
+
+Or paste a Markdown list into your prompt:
+
+```markdown
+Track this plan and start with the active item:
+
+- Speed up search
+  - [x] Measure baseline latency
+  - Reduce database calls
+    - [x] Find duplicate queries
+    - [~] Batch lookups
+  - [ ] Compare p95 latency
+- Document results
 ```
 
-On Pi-Bolt versions where bare `update` targets only the host, use `--all` to fetch extensions before a custom rebuild. The managed Git checkout is separate from your development clone.
+Indent items to nest them. Use `[ ]` for pending, `[~]` for in progress, and `[x]` for complete. Plain bullets start as pending. The agent can create the entire tree in one tool call and add more branches later.
 
-## Verify or migrate an install
+## Working with a plan
 
-`pi-bolt list` should show exactly one todo provider: `git:github.com/Refueled/pi-todo`. If it still shows a local todo package or `npm:opensec-pi-todo`, remove the old source using `pi-bolt remove <source>`. Removing the local path unregisters it; it does not delete your working tree. Restart Pi-Bolt after changing a compiled extension, then run `/todos`.
+- **See the full plan:** Run `/todos` to see every task, even those hidden to fit the terminal.
+- **Make room:** Press `Ctrl+Shift+T` to collapse or expand the panel.
+- **Resume work:** Plans are saved in the session history and survive `/reload` and context compaction. Separate sessions have separate plans.
 
-Commit and push changes from your development clone, not the checkout under the agent's `git` directory. Pi-Bolt manages that checkout and may clean local edits during an update.
+The default guidance encourages the agent to track meaningful milestones and skip routine one-off requests. You can ask it to use a checklist explicitly or [customize the guidance](docs/configuration.md#guidance).
 
-## One-call plans
+## Configuration and reference
 
-Ask the agent to track a project, or give it a checklist. The tool accepts:
+No configuration is required. To change the panel height, shortcut, or agent guidance, edit `~/.config/rpiv-todo/config.json`.
 
-```js
-todo({ action: 'create', markdown: `- Improve latency
-  - [x] Measure baseline
-  - [~] Reduce allocations
-  - [ ] Compare p95
-- Document results` })
-```
-
-Parents follow their children automatically. Progress counts leaves, not headings. Add a subtree to an existing goal with `parentId` and `markdown`. Complete one milestone and start another in a single atomic update:
-
-```js
-todo({ action: 'update', updates: [
-  { id: 3, status: 'completed' },
-  { id: 4, status: 'in_progress' }
-] })
-```
-
-Reopen a leaf after a regression. Keep the baseline, best result and next experiment in the goal's `description`; `get` retrieves it after compaction. Plans are stored in session history, not a shared task database.
-
-- [Tool schema and Markdown syntax](docs/tool-schema.md)
-- [Configuration](docs/configuration.md) — retains `~/.config/rpiv-todo/config.json` for compatibility
-- [Overlay and `/todos`](docs/overlay.md)
+- [Configuration options and defaults](docs/configuration.md)
+- [Panel behavior and keyboard controls](docs/overlay.md)
+- [Tool reference: Markdown import, dependencies, and batch updates](docs/tool-schema.md)
 
 ## Development
 
-Use Node 22.22+ and npm from the repo root:
+With Node.js 22.22+ and npm, run these commands from the repository root:
 
 ```sh
 npm ci --ignore-scripts --legacy-peer-deps
 npm test
 npm run typecheck
-pi-bolt -ne -e ./index.ts --no-session
 ```
 
-No monorepo checkout is required. The host provides Pi APIs. The only direct production dependency is the `@juicesharp/rpiv-config` configuration library; the optional localization integration is not required to run.
+To try local changes in an isolated session, run `pi -ne -e ./index.ts --no-session` or `pi-bolt -ne -e ./index.ts --no-session`.
 
-## Attribution
+## License and credits
 
-Based on [juicesharp's rpiv-todo](https://github.com/juicesharp/rpiv-mono/tree/7c669d08/packages/rpiv-todo), including its tests and selected test helpers. This standalone version adds nested goals, Markdown plans, and batch updates. [MIT license](LICENSE).
+[MIT](LICENSE). Based on [rpiv-todo by juicesharp](https://github.com/juicesharp/rpiv-mono/tree/7c669d0837cd08497dc34c53a7a17fdfa1a949ee/packages/rpiv-todo), including its tests and selected test helpers.
