@@ -1,0 +1,88 @@
+{
+	"name": "@refueled/pi-todo",
+	"private": true,
+	"version": "2.16.0",
+	"description": "Nested Markdown plans and live progress for long-running Pi and Pi-Bolt sessions.",
+	"keywords": [
+		"pi-package",
+		"pi-extension",
+		"rpiv",
+		"todo"
+	],
+	"type": "module",
+	"license": "MIT",
+	"author": "juicesharp",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Refueled/pi-todo.git"
+	},
+	"homepage": "https://github.com/Refueled/pi-todo#readme",
+	"bugs": {
+		"url": "https://github.com/Refueled/pi-todo/issues"
+	},
+	"contributors": ["Refueled"],
+	"devDependencies": {
+		"@earendil-works/pi-ai": "1.6.1",
+		"@earendil-works/pi-coding-agent": "1.6.1",
+		"@earendil-works/pi-tui": "1.6.1",
+		"@juicesharp/rpiv-i18n": "2.16.0",
+		"@types/node": "22.20.1",
+		"typebox": "1.3.6",
+		"typescript": "6.0.3",
+		"vitest": "4.1.10"
+	},
+	"scripts": {
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit"
+	},
+	"files": [
+		"config.ts",
+		"index.ts",
+		"locales/",
+		"todo.ts",
+		"todo-overlay.ts",
+		"LICENSE",
+		"docs/",
+		"!docs/*.png",
+		"!docs/*.jpg",
+		"!docs/*.svg",
+		"README.md",
+		"state/invariants.ts",
+		"state/i18n-bridge.ts",
+		"state/replay.ts",
+		"state/selectors.ts",
+		"state/state-reducer.ts",
+		"state/state.ts",
+		"state/store.ts",
+		"state/task-graph.ts",
+		"state/tree.ts",
+		"tool/normalize-params.ts",
+		"tool/plan.ts",
+		"tool/response-envelope.ts",
+		"tool/sanitize.ts",
+		"tool/types.ts",
+		"view/format.ts"
+	],
+	"pi": {
+		"messages": "read-only",
+		"image": "https://raw.githubusercontent.com/Refueled/pi-todo/main/docs/cover.png",
+		"extensions": [
+			"./index.ts"
+		]
+	},
+	"peerDependencies": {
+		"@juicesharp/rpiv-i18n": "*",
+		"@earendil-works/pi-ai": "*",
+		"@earendil-works/pi-coding-agent": "*",
+		"@earendil-works/pi-tui": "*",
+		"typebox": "*"
+	},
+	"peerDependenciesMeta": {
+		"@juicesharp/rpiv-i18n": {
+			"optional": true
+		}
+	},
+	"dependencies": {
+		"@juicesharp/rpiv-config": "2.16.0"
+	}
+}
