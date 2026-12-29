@@ -294,7 +294,7 @@ describe("TodoOverlay — collapse/expand render", () => {
 		expect(lines).toHaveLength(3); // heading + hint + trailing spacer
 		expect(lines[0]).toContain("Todos (1/2)");
 		expect(lines[1]).toContain("└─");
-		expect(lines[1]).toContain("ctrl+shift+t to expand");
+		expect(lines[1]).toContain("alt+t to expand");
 		expect(lines[2]).toBe(""); // trailing spacer
 	});
 
@@ -310,21 +310,16 @@ describe("TodoOverlay — collapse/expand render", () => {
 		expect(lines.some((l) => l.includes("b"))).toBe(true);
 	});
 
-	it("collapsed render short-circuits before completed-display tracking (no task queued for hide while collapsed)", async () => {
+	it("retires completed rows even when the panel was collapsed", async () => {
 		const { widget, overlay } = await setup([
 			{ action: "create", subject: "done" },
 			{ action: "update", id: 1, status: "completed" },
 		]);
 		overlay.toggleCollapse(); // collapse
-		widget.render(200); // collapsed render — must NOT queue the completed task
-		// Draining the pending-hide set is a no-op because nothing was queued.
+		widget.render(200);
 		overlay.hideCompletedTasksFromPreviousTurn();
 		overlay.toggleCollapse(); // expand
-		// The completed task is still visible: the collapsed render never queued it,
-		// so the drain above couldn't hide it.
-		const expanded = widget.render(200).join("\n");
-		expect(expanded).toContain("done");
-		expect(expanded).toContain("✓");
+		expect(widget.render(200)).toEqual([]);
 	});
 });
 
@@ -348,7 +343,7 @@ describe("TodoOverlay — maxWidgetLines 0 turns the overlay off", () => {
 		expect(widget.render(200)).toEqual([]);
 	});
 
-	it("does not queue completed tasks for hide while off — they were never shown", async () => {
+	it("retires completed tasks while the panel is off", async () => {
 		writeConfigFile(JSON.stringify({ maxWidgetLines: 0 }));
 		const { widget, overlay } = await setup([
 			{ action: "create", subject: "done" },
@@ -357,9 +352,7 @@ describe("TodoOverlay — maxWidgetLines 0 turns the overlay off", () => {
 		widget.render(200);
 		overlay.hideCompletedTasksFromPreviousTurn();
 		removeConfigFile();
-		const shown = widget.render(200).join("\n");
-		expect(shown).toContain("done");
-		expect(shown).toContain("✓");
+		expect(widget.render(200)).toEqual([]);
 	});
 });
 
@@ -376,14 +369,14 @@ describe("TodoOverlay — collapse hint resolves the key from config", () => {
 		expect(lines[1]).toContain("alt+o to expand");
 		// The placeholder is always spliced — never leaks the raw {key} token.
 		expect(lines[1]).not.toContain("{key}");
-		expect(lines[1]).not.toContain("ctrl+shift+t");
+		expect(lines[1]).not.toContain("alt+t");
 	});
 
 	it("renders the default key in the collapsed hint when config is missing", async () => {
 		const { widget, overlay } = await setup([{ action: "create", subject: "a" }]);
 		overlay.toggleCollapse(); // collapse
 		const lines = widget.render(200);
-		expect(lines[1]).toContain("ctrl+shift+t to expand");
+		expect(lines[1]).toContain("alt+t to expand");
 		expect(lines[1]).not.toContain("{key}");
 	});
 
@@ -392,7 +385,7 @@ describe("TodoOverlay — collapse hint resolves the key from config", () => {
 		const { widget, overlay } = await setup([{ action: "create", subject: "a" }]);
 		overlay.toggleCollapse(); // collapse
 		const lines = widget.render(200);
-		expect(lines[1]).toContain("ctrl+shift+t to expand");
+		expect(lines[1]).toContain("alt+t to expand");
 	});
 
 	it("renders a static collapsed label — not the sentinel — when the key resolves to off", async () => {

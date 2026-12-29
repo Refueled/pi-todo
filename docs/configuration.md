@@ -61,7 +61,7 @@ blank spacer sits outside the budget, so `12` renders up to 13 terminal rows.
 
 ## `collapseKey`
 
-**Default `"ctrl+shift+t"`.** The shortcut that collapses and expands the
+**Default `"alt+t"`.** The shortcut that collapses and expands the
 overlay.
 
 The value is trimmed and lowercased, then matched against Pi's keybinding

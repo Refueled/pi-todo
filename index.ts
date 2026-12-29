@@ -284,16 +284,21 @@ export default function (pi: ExtensionAPI, importOverlay: TodoOverlayImporter = 
 	const prewarmTimer = setTimeout(() => void loadTodoOverlay().catch(() => undefined), PREWARM_DELAY_MS);
 	prewarmTimer.unref?.();
 
-	pi.on("agent_start", async (_event, ctx) => {
-		let id: string;
+	function foregroundOverlay(ctx: Parameters<typeof sid>[0]) {
 		try {
-			id = sid(ctx);
+			return sid(ctx) === getActiveRenderSession() ? todoOverlay : undefined;
 		} catch (e) {
 			if (!isStaleCtxError(e)) throw e;
-			return;
+			return undefined;
 		}
-		// A child session's run must not hide rows the foreground has not moved past.
-		if (id !== getActiveRenderSession()) return;
-		todoOverlay?.hideCompletedTasksFromPreviousTurn();
+	}
+
+	pi.on("agent_start", (_event, ctx) => {
+		foregroundOverlay(ctx)?.hideCompletedTasksFromPreviousTurn();
+	});
+
+	// Unlike agent_end, this fires after retries and queued continuations finish.
+	pi.on("agent_settled", (_event, ctx) => {
+		foregroundOverlay(ctx)?.hideIfFinished();
 	});
 }

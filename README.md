@@ -58,7 +58,7 @@ Indent items to nest them. Use `[ ]` for pending, `[~]` for in progress, and `[x
 ## Working with a plan
 
 - **See the full plan:** Run `/todos` to see every task, even those hidden to fit the terminal.
-- **Make room:** Press `Ctrl+Shift+T` to collapse or expand the panel.
+- **Make room:** Press `Alt+T` to collapse or expand the panel. When the agent finishes its response and all tasks are complete, the panel closes automatically.
 - **Resume work:** Plans are saved in the session history and survive `/reload` and context compaction. Separate sessions have separate plans.
 
 The default guidance encourages the agent to track meaningful milestones and skip routine one-off requests. You can ask it to use a checklist explicitly or [customize the guidance](docs/configuration.md#guidance).

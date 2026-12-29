@@ -220,7 +220,7 @@ describe("TodoOverlay — lifecycle", () => {
 		expect(requestRender).toHaveBeenCalledTimes(1);
 	});
 
-	it("resetCompletedDisplayState() lets replayed completed tasks be shown once again", async () => {
+	it("resetCompletedDisplayState() keeps replayed completions out of the panel", async () => {
 		const { captured } = registerTool();
 		await seed(captured, [
 			{ action: "create", subject: "done" },
@@ -240,7 +240,7 @@ describe("TodoOverlay — lifecycle", () => {
 		overlay.hideCompletedTasksFromPreviousTurn();
 		expect(widget.render(200)).toEqual([]);
 		overlay.resetCompletedDisplayState();
-		expect(widget.render(200).join("\n")).toContain("done");
+		expect(widget.render(200)).toEqual([]);
 	});
 
 	it("hideCompletedTasksFromPreviousTurn() is a no-op when nothing is pending hide", () => {
@@ -291,9 +291,9 @@ describe("TodoOverlay — collapse/expand state", () => {
 	it("a new TodoOverlay starts with collapsed = false (renders the full view, not the 3-line collapsed shape)", async () => {
 		const { widget } = await setupRegistered();
 		// Full render: heading + 1 remaining task + trailing spacer = 3 visible-ish
-		// rows — but crucially NOT the collapsed "└─ ctrl+shift+t to expand" hint.
+		// rows — but crucially NOT the collapsed "└─ alt+t to expand" hint.
 		const out = widget.render(200).join("\n");
-		expect(out).not.toContain("ctrl+shift+t to expand");
+		expect(out).not.toContain("alt+t to expand");
 	});
 
 	it("toggleCollapse() flips collapsed and calls requestRender(true) (forced, distinct from the non-forced requestRender())", async () => {
@@ -301,13 +301,13 @@ describe("TodoOverlay — collapse/expand state", () => {
 		// Collapse → toggles to collapsed and forces a redraw.
 		overlay.toggleCollapse();
 		expect(requestRender).toHaveBeenCalledWith(true);
-		expect(widget.render(200).some((l) => l.includes("ctrl+shift+t to expand"))).toBe(true);
+		expect(widget.render(200).some((l) => l.includes("alt+t to expand"))).toBe(true);
 
 		requestRender.mockClear();
 		// Expand → toggles back to expanded and forces a redraw again.
 		overlay.toggleCollapse();
 		expect(requestRender).toHaveBeenCalledWith(true);
-		expect(widget.render(200).some((l) => l.includes("ctrl+shift+t to expand"))).toBe(false);
+		expect(widget.render(200).some((l) => l.includes("alt+t to expand"))).toBe(false);
 	});
 
 	it("isRegistered() reflects the widget registration state", async () => {
@@ -326,10 +326,10 @@ describe("TodoOverlay — collapse/expand state", () => {
 	it("resetCompletedDisplayState() does NOT reset collapsed", async () => {
 		const { overlay, widget } = await setupRegistered();
 		overlay.toggleCollapse(); // collapsed = true
-		expect(widget.render(200).some((l) => l.includes("ctrl+shift+t to expand"))).toBe(true);
+		expect(widget.render(200).some((l) => l.includes("alt+t to expand"))).toBe(true);
 		// resetCompletedDisplayState clears the completed-display bookkeeping but
 		// must leave the ephemeral `collapsed` flag alone (the "respect collapsed" seam).
 		overlay.resetCompletedDisplayState();
-		expect(widget.render(200).some((l) => l.includes("ctrl+shift+t to expand"))).toBe(true);
+		expect(widget.render(200).some((l) => l.includes("alt+t to expand"))).toBe(true);
 	});
 });

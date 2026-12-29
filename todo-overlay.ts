@@ -122,7 +122,6 @@ export class TodoOverlay {
 	private uiCtx: ExtensionUIContext | undefined;
 	private widgetRegistered = false;
 	private tui: TUI | undefined;
-	private completedTaskIdsPendingHide = new Set<number>();
 	private hiddenCompletedTaskIds = new Set<number>();
 	private lastNextId: number | undefined;
 	private collapsed = false;
@@ -189,19 +188,21 @@ export class TodoOverlay {
 		return { handled: true };
 	}
 
+	/** Replayed completions belong to history, not to the new panel. */
 	resetCompletedDisplayState(): void {
-		this.completedTaskIdsPendingHide.clear();
-		this.hiddenCompletedTaskIds.clear();
-		this.lastNextId = undefined;
+		this.hiddenCompletedTaskIds = this.getSnapshot().completedTaskIds;
 	}
 
 	hideCompletedTasksFromPreviousTurn(): void {
-		if (this.completedTaskIdsPendingHide.size === 0) return;
-		for (const taskId of this.completedTaskIdsPendingHide) {
-			this.hiddenCompletedTaskIds.add(taskId);
-		}
-		this.completedTaskIdsPendingHide.clear();
-		// update(), not a bare repaint: hiding the last row must unregister the widget.
+		// A collapsed or skipped render must not keep old tasks alive.
+		this.resetCompletedDisplayState();
+		this.update();
+	}
+
+	hideIfFinished(): void {
+		const { treeNodes, completedTaskIds } = this.getSnapshot();
+		if (completedTaskIds.size !== treeNodes.length) return;
+		this.hiddenCompletedTaskIds = completedTaskIds;
 		this.update();
 	}
 
@@ -220,7 +221,7 @@ export class TodoOverlay {
 	private getSnapshot() {
 		const state = getRenderState();
 		if (this.lastNextId !== undefined && state.nextId < this.lastNextId) {
-			this.resetCompletedDisplayState();
+			this.hiddenCompletedTaskIds.clear();
 		}
 		this.lastNextId = state.nextId;
 		const nonDeleted = state.tasks.filter((task) => task.status !== "deleted");
@@ -228,13 +229,10 @@ export class TodoOverlay {
 		const completedTaskIds = new Set(
 			treeNodes.filter((node) => node.effectiveStatus === "completed").map((node) => node.task.id),
 		);
-		for (const taskId of this.completedTaskIdsPendingHide) {
-			if (!completedTaskIds.has(taskId)) this.completedTaskIdsPendingHide.delete(taskId);
-		}
 		for (const taskId of this.hiddenCompletedTaskIds) {
 			if (!completedTaskIds.has(taskId)) this.hiddenCompletedTaskIds.delete(taskId);
 		}
-		return { nonDeleted, treeNodes, nextId: state.nextId };
+		return { nonDeleted, treeNodes, completedTaskIds, nextId: state.nextId };
 	}
 
 	private selectOverlayNodes(snapshot: ReturnType<TodoOverlay["getSnapshot"]>): readonly TaskTreeNode[] {
@@ -244,9 +242,7 @@ export class TodoOverlay {
 	}
 
 	private renderWidget(theme: Theme, width: number): string[] {
-		// maxWidgetLines 0 turns the overlay off. Like the collapsed view below, return
-		// before the completed-display tracking: a task that is never shown must not be
-		// queued for hide.
+		// Visibility bookkeeping happens at run boundaries, not during rendering.
 		const maxWidgetLines = getMaxWidgetLines();
 		if (maxWidgetLines === 0) return [];
 
@@ -284,9 +280,7 @@ export class TodoOverlay {
 		const heading = truncate(`${theme.fg(headingColor, headingIcon)} ${theme.fg(headingColor, headingText)}`);
 
 		// Collapsed view: just the heading + a dim "└─" expand hint, then the
-		// trailing spacer. Short-circuit before the budget math and the completed-
-		// display tracking — nothing is shown to track, and skipping the tracking
-		// when nothing is rendered is correctness, not optimization. The hint splices
+		// trailing spacer. Skip the budget math. The hint splices
 		// the resolved key into the {key} placeholder (per-render, like the row
 		// budget); a config edit needs /reload to re-bind the actual shortcut. The
 		// "off" sentinel is reachable here mid-session (config edited after the
@@ -335,18 +329,6 @@ export class TodoOverlay {
 			}
 		}
 
-		const newlyDisplayedCompletedTaskIds = overlayNodes
-			.filter(
-				(node) =>
-					node.effectiveStatus === "completed" &&
-					!this.completedTaskIdsPendingHide.has(node.task.id) &&
-					!this.hiddenCompletedTaskIds.has(node.task.id),
-			)
-			.map((node) => node.task.id);
-		for (const taskId of newlyDisplayedCompletedTaskIds) {
-			this.completedTaskIdsPendingHide.add(taskId);
-		}
-
 		if (hiddenCompleted === 0 && truncatedTail === 0) {
 			const last = lines.length - 1;
 			if (!hierarchical) lines[last] = lines[last].replace("├─", "└─");
@@ -383,6 +365,7 @@ export class TodoOverlay {
 		this.tui = undefined;
 		this.uiCtx = undefined;
 		this.collapsed = false;
-		this.resetCompletedDisplayState();
+		this.hiddenCompletedTaskIds.clear();
+		this.lastNextId = undefined;
 	}
 }

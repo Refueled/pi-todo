@@ -74,17 +74,14 @@ budget's floor and reload semantics.
 
 ## Completed tasks fading out
 
-A completed task stays on screen for the remainder of the turn in which it was
-completed. At the start of the next agent turn, every completed row that has
-already been displayed is hidden from later renders. A child session starting
-its own run (a subagent, for example) does not hide them, and once the last
-row is hidden the panel is removed. Reloading or compacting the
-session resets that tracking, so a fresh session shows the full list again.
+When the agent finishes answering and no tasks remain open, the panel closes automatically. If work remains, the panel stays up and drops completed rows at the start of the next run. This also works when the panel is collapsed or rows were hidden by the line limit.
+
+Reloading, resuming, or compacting a session restores only unfinished work to the panel. Completed tasks remain available through `/todos` and still count toward their parent’s progress. Reopening a task brings it back into the panel.
 
 ## Collapsing
 
-Press `ctrl+shift+t` to collapse the panel to two lines — the heading plus a dim
-`└─ ctrl+shift+t to expand` hint — and again to expand it. The hint always shows
+Press `alt+t` to collapse the panel to two lines — the heading plus a dim
+`└─ alt+t to expand` hint — and again to expand it. The hint always shows
 the currently configured key.
 
 Rebind or disable the shortcut with the `collapseKey` option; see

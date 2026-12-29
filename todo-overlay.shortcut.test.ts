@@ -46,9 +46,9 @@ afterEach(() => {
 });
 
 describe("rpiv-todo — collapse/expand shortcut registration", () => {
-	it("registers 'ctrl+shift+t' with a description at factory scope", () => {
+	it("registers 'alt+t' with a description at factory scope", () => {
 		const { captured } = setup();
-		const shortcut = captured.shortcuts.get("ctrl+shift+t");
+		const shortcut = captured.shortcuts.get("alt+t");
 		expect(shortcut).toBeDefined();
 		expect(typeof shortcut?.description).toBe("string");
 		expect(shortcut?.description).toContain("Collapse");
@@ -68,7 +68,7 @@ describe("rpiv-todo — collapse/expand shortcut registration", () => {
 		);
 		await toolEnd?.({ toolName: "todo", isError: false });
 
-		const handler = captured.shortcuts.get("ctrl+shift+t")?.handler;
+		const handler = captured.shortcuts.get("alt+t")?.handler;
 		expect(handler).toBeDefined();
 		// Headless ctx: handler bails before touching the overlay — must not throw.
 		await handler?.({ hasUI: false } as never);
@@ -80,7 +80,7 @@ describe("rpiv-todo — collapse/expand shortcut registration", () => {
 		const { captured } = setup();
 		// No session_start fired yet → closure-local todoOverlay is undefined.
 		const ctx = createMockCtx({ sessionId: "s1", hasUI: true });
-		await captured.shortcuts.get("ctrl+shift+t")?.handler?.(ctx as never);
+		await captured.shortcuts.get("alt+t")?.handler?.(ctx as never);
 		expect(ctx.ui.setWidget as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
 	});
 
@@ -92,7 +92,7 @@ describe("rpiv-todo — collapse/expand shortcut registration", () => {
 		await sessionStart?.({} as never, ctx as never);
 		expect(ctx.ui.setWidget as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
 
-		await captured.shortcuts.get("ctrl+shift+t")?.handler?.(ctx as never);
+		await captured.shortcuts.get("alt+t")?.handler?.(ctx as never);
 		// Still unloaded and unregistered — toggle never fired.
 		expect(ctx.ui.setWidget as ReturnType<typeof vi.fn>).not.toHaveBeenCalled();
 	});
@@ -122,16 +122,16 @@ describe("rpiv-todo — collapse/expand shortcut registration", () => {
 		const widget = factory({ requestRender }, identityTheme);
 
 		// Before: expanded render carries the task, not the collapse hint.
-		expect(widget.render(200).some((l) => l.includes("ctrl+shift+t to expand"))).toBe(false);
+		expect(widget.render(200).some((l) => l.includes("alt+t to expand"))).toBe(false);
 
 		// Toggle → collapses; forced redraw on the height step.
-		await captured.shortcuts.get("ctrl+shift+t")?.handler?.(ctx as never);
+		await captured.shortcuts.get("alt+t")?.handler?.(ctx as never);
 		expect(requestRender).toHaveBeenCalledWith(true);
-		expect(widget.render(200).some((l) => l.includes("ctrl+shift+t to expand"))).toBe(true);
+		expect(widget.render(200).some((l) => l.includes("alt+t to expand"))).toBe(true);
 
 		// Toggle again → re-expands; hint gone.
-		await captured.shortcuts.get("ctrl+shift+t")?.handler?.(ctx as never);
-		expect(widget.render(200).some((l) => l.includes("ctrl+shift+t to expand"))).toBe(false);
+		await captured.shortcuts.get("alt+t")?.handler?.(ctx as never);
+		expect(widget.render(200).some((l) => l.includes("alt+t to expand"))).toBe(false);
 	});
 });
 
@@ -143,7 +143,7 @@ describe("rpiv-todo — collapse/expand shortcut config resolution", () => {
 		writeConfigFile(JSON.stringify({ collapseKey: "alt+o" }));
 		const { captured } = setup();
 		expect(captured.shortcuts.has("alt+o")).toBe(true);
-		expect(captured.shortcuts.has("ctrl+shift+t")).toBe(false);
+		expect(captured.shortcuts.has("alt+t")).toBe(false);
 	});
 
 	it("skips registerShortcut entirely when collapseKey is 'off'", () => {
@@ -155,11 +155,11 @@ describe("rpiv-todo — collapse/expand shortcut config resolution", () => {
 	it("falls back to the default key when collapseKey is invalid", () => {
 		writeConfigFile(JSON.stringify({ collapseKey: "ctr+t" }));
 		const { captured } = setup();
-		expect(captured.shortcuts.has("ctrl+shift+t")).toBe(true);
+		expect(captured.shortcuts.has("alt+t")).toBe(true);
 	});
 
-	it("default config registers the default key (ctrl+shift+t)", () => {
+	it("default config registers the default key (alt+t)", () => {
 		const { captured } = setup();
-		expect(captured.shortcuts.has("ctrl+shift+t")).toBe(true);
+		expect(captured.shortcuts.has("alt+t")).toBe(true);
 	});
 });

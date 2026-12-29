@@ -6,8 +6,8 @@ interface TodoConfig {
 	maxWidgetLines?: number;
 	/**
 	 * Key spec for the overlay collapse/expand shortcut, in the same format as
-	 * pi-coding-agent keybinding ids (`modifier+key`, e.g. `ctrl+shift+t`, `alt+o`).
-	 * Defaults to `"ctrl+shift+t"`. Pass `"off"` to disable the collapse shortcut
+	 * pi-coding-agent keybinding ids (`modifier+key`, e.g. `alt+t`, `alt+o`).
+	 * Defaults to `"alt+t"`. Pass `"off"` to disable the collapse shortcut
 	 * entirely. Validation happens in `resolveCollapseKey`, not at load.
 	 */
 	collapseKey?: string;
@@ -17,11 +17,11 @@ interface TodoConfig {
  *  hardcoded value, preserved as the fallback. */
 export const DEFAULT_MAX_WIDGET_LINES = 12;
 
-/** Key spec for the overlay collapse/expand shortcut, e.g. `"ctrl+shift+t"` or `"alt+o"`. */
+/** Key spec for the overlay collapse/expand shortcut, e.g. `"alt+t"` or `"alt+o"`. */
 export type CollapseKeySpec = string;
 
 /** Default collapse/expand key when `collapseKey` is missing/empty/blank/invalid. */
-export const DEFAULT_COLLAPSE_KEY: CollapseKeySpec = "ctrl+shift+t";
+export const DEFAULT_COLLAPSE_KEY: CollapseKeySpec = "alt+t";
 
 /** Sentinel value for `collapseKey` that disables the collapse shortcut entirely. */
 export const COLLAPSE_KEY_OFF: CollapseKeySpec = "off";

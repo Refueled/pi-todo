@@ -71,7 +71,7 @@ describe("loadConfig — collapseKey", () => {
 });
 
 describe("resolveCollapseKey", () => {
-	it("returns the default (ctrl+shift+t) when no config is present", () => {
+	it("returns the default (alt+t) when no config is present", () => {
 		expect(resolveCollapseKey()).toBe(DEFAULT_COLLAPSE_KEY);
 	});
 
