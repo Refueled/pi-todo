@@ -98,6 +98,26 @@ function selectHierarchicalOverlayLayout(nodes: readonly TaskTreeNode[], budget:
 	return { visible, hiddenCompleted, truncatedTail };
 }
 
+/** Draw only visible ancestry: a clipped parent must not leave a dangling guide. */
+function treePrefixes({ visible, hiddenCompleted, truncatedTail }: HierarchicalOverlayLayout): string[] {
+	const ids = new Set(visible.map((node) => node.task.id));
+	const parents = visible.map((node) => node.ancestorIds.findLast((id) => ids.has(id)));
+	const lastChild = new Map<number | undefined, number>();
+	for (const [i, node] of visible.entries()) lastChild.set(parents[i], node.task.id);
+	// The overflow summary, when present, is the final child of the heading.
+	if (hiddenCompleted || truncatedTail) lastChild.delete(undefined);
+	const singleRoot = lastChild.get(undefined) === visible[0]?.task.id;
+	const guides = new Map<number, string>();
+	return visible.map((node, i) => {
+		const parent = parents[i];
+		if (parent === undefined && singleRoot) return "";
+		const indent = parent === undefined ? "" : guides.get(parent) ?? "";
+		const last = lastChild.get(parent) === node.task.id;
+		guides.set(node.task.id, indent + (last ? "   " : "│  "));
+		return indent + (last ? "└─ " : "├─ ");
+	});
+}
+
 export class TodoOverlay {
 	private uiCtx: ExtensionUIContext | undefined;
 	private widgetRegistered = false;
@@ -294,11 +314,11 @@ export class TodoOverlay {
 			const layout = selectHierarchicalOverlayLayout(overlayNodes, bodyBudget);
 			hiddenCompleted = layout.hiddenCompleted;
 			truncatedTail = layout.truncatedTail;
-			for (const node of layout.visible) {
+			const prefixes = treePrefixes(layout);
+			for (const [i, node] of layout.visible.entries()) {
 				lines.push(
 					truncate(
-						`${theme.fg("dim", "├─")} ${formatOverlayTaskLine(node.task, theme, showIds, {
-							depth: node.depth,
+						`${theme.fg("dim", prefixes[i])}${formatOverlayTaskLine(node.task, theme, showIds, {
 							status: node.effectiveStatus,
 							progress: node.progress,
 							isOrphanParentId: node.isOrphan ? node.parentId : undefined,
@@ -329,7 +349,7 @@ export class TodoOverlay {
 
 		if (hiddenCompleted === 0 && truncatedTail === 0) {
 			const last = lines.length - 1;
-			lines[last] = lines[last].replace("├─", "└─");
+			if (!hierarchical) lines[last] = lines[last].replace("├─", "└─");
 			return this.withTrailingSpacer(lines);
 		}
 

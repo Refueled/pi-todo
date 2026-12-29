@@ -4,13 +4,13 @@ Track long-running work in [Pi](https://github.com/earendil-works/pi) and [Pi-Bo
 
 ```text
 Todos (2/5)
-◐ Speed up search [2/4]
-  ✓ Measure baseline latency
-  ◐ Reduce database calls [1/2]
-    ✓ Find duplicate queries
-    ◐ Batch lookups
-  ○ Compare p95 latency
-○ Document results
+├─ ◐ Speed up search [2/4]
+│  ├─ ✓ Measure baseline latency
+│  ├─ ◐ Reduce database calls [1/2]
+│  │  ├─ ✓ Find duplicate queries
+│  │  └─ ◐ Batch lookups
+│  └─ ○ Compare p95 latency
+└─ ○ Document results
 ```
 
 Progress counts individual tasks, not their headings. In this example, finishing **Batch lookups** also completes **Reduce database calls**. If the agent reopens that task, both parent goals reflect the change.

@@ -482,10 +482,29 @@ describe("TodoOverlay — hierarchical rendering", () => {
 		]);
 		const lines = widget.render(200);
 		expect(lines[0]).toContain("Todos (1/3)");
-		expect(lines[1]).toContain("◐ epic [1/2]");
-		expect(lines[2]).toContain("  ✓ done child");
-		expect(lines[3]).toContain("  ◐ active child (Working)");
-		expect(lines[4]).toContain("○ standalone");
+		expect(lines[1]).toContain("├─ ◐ epic [1/2]");
+		expect(lines[2]).toContain("│  ├─ ✓ done child");
+		expect(lines[3]).toContain("│  └─ ◐ active child (Working)");
+		expect(lines[4]).toContain("└─ ○ standalone");
+	});
+
+	it("continues guides only for ancestors with later visible siblings", () => {
+		const { widget } = setupTasks([
+			{ id: 1, subject: "goal", status: "pending" },
+			{ id: 2, subject: "first", status: "pending", parentId: 1 },
+			{ id: 3, subject: "a", status: "pending", parentId: 2 },
+			{ id: 4, subject: "last", status: "pending", parentId: 1 },
+			{ id: 5, subject: "b", status: "pending", parentId: 4 },
+			{ id: 6, subject: "c", status: "pending", parentId: 4 },
+		]);
+		expect(widget.render(200).slice(1, -1)).toEqual([
+			"○ goal [0/3]",
+			"├─ ○ first [0/1]",
+			"│  └─ ○ a",
+			"└─ ○ last [0/2]",
+			"   ├─ ○ b",
+			"   └─ ○ c",
+		]);
 	});
 
 	it("keeps active leaf and its ancestor visible under a tight row budget", () => {
@@ -502,7 +521,7 @@ describe("TodoOverlay — hierarchical rendering", () => {
 		expect(lines).toHaveLength(6); // heading + 3 rows + summary + trailing spacer
 		const out = lines.join("\n");
 		expect(out).toContain("◐ epic [0/5]");
-		expect(out).toContain("  ◐ active leaf");
+		expect(out).toContain("│  └─ ◐ active leaf");
 		expect(out).toContain("+3 more (3 pending)");
 	});
 
@@ -515,7 +534,7 @@ describe("TodoOverlay — hierarchical rendering", () => {
 		]);
 		const lines = widget.render(200);
 		expect(lines).toHaveLength(4); // heading + active leaf + summary + trailing spacer
-		expect(lines[1]).toContain("active leaf");
+		expect(lines[1]).toBe("├─ ◐ active leaf");
 		expect(lines[2]).toContain("+2 more");
 	});
 
