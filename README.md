@@ -24,7 +24,7 @@ On Pi-Bolt versions where bare `update` targets only the host, use `--all` to fe
 
 ## Verify or migrate an install
 
-`pi-bolt list` should show exactly one todo provider: `git:github.com/Refueled/pi-todo`. If it still shows a local `rpiv-mono/packages/rpiv-todo` path or `npm:opensec-pi-todo`, remove that source using `pi-bolt remove <source>`. Removing the local path unregisters it; it does not delete your working tree. Restart Pi-Bolt after changing a compiled extension, then run `/todos`.
+`pi-bolt list` should show exactly one todo provider: `git:github.com/Refueled/pi-todo`. If it still shows a local todo package or `npm:opensec-pi-todo`, remove the old source using `pi-bolt remove <source>`. Removing the local path unregisters it; it does not delete your working tree. Restart Pi-Bolt after changing a compiled extension, then run `/todos`.
 
 Commit and push changes from your development clone, not the checkout under the agent's `git` directory. Pi-Bolt manages that checkout and may clean local edits during an update.
 
@@ -70,4 +70,4 @@ No monorepo checkout is required. The host provides Pi APIs. The only direct pro
 
 ## Attribution
 
-Based on [juicesharp's rpiv-todo](https://github.com/juicesharp/rpiv-mono/tree/7c669d08/packages/rpiv-todo), including its tests and selected test helpers. Extracted from [Refueled's goal-tree branch](https://github.com/Refueled/rpiv-mono/tree/9a7d7e5117965ad3bd6d766b772a3c3eee0b9c16/packages/rpiv-todo). [MIT license](LICENSE).
+Based on [juicesharp's rpiv-todo](https://github.com/juicesharp/rpiv-mono/tree/7c669d08/packages/rpiv-todo), including its tests and selected test helpers. This standalone version adds nested goals, Markdown plans, and batch updates. [MIT license](LICENSE).
