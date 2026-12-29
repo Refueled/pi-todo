@@ -99,11 +99,13 @@ The direction was clear, a task list that the agent knows to use only after synt
 I don't like when my agents forget things. They come up with an amazing multi step proposal, and they'll even write another markdown sprawl doc detailing the work to be done. Then the part you've probably experienced happens
 
 ```text
-Building out step 1 of proposed plan.
-Proposal step 1 didn't land but it unearthed this smoking gun that we should track down next
-*Agent works for 30 more turns*
-*compacts a few times along the way*
-That landed and I've created projectplanxyz9000.md with new targets for the next slice that this fix unboxed.
+> Building out step 1 of proposed plan.
+> Proposal step 1 didn't land but it unearthed this
+  smoking gun that we should track down next
+> *Agent works for 30 more turns*
+> *compacts a few times along the way*
+> That landed and I've created projectplanxyz9000.md
+  with new targets for the next slice that this fix unboxed.
 ```
 You see the issue right? The multi-step proposal became a single step into a deviation and landed a different plan entirely. The previous plan will never be read again unless by accident and the agent will likely rediscover the need for those steps it forgot about in the future. Its dead simple. The nested task list keeps them on rails. They actually land a plan that sticks even if one part doesn't make it in the final cut.
 
