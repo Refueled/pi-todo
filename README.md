@@ -22,6 +22,12 @@ pi-bolt update --all
 
 On Pi-Bolt versions where bare `update` targets only the host, use `--all` to fetch extensions before a custom rebuild. The managed Git checkout is separate from your development clone.
 
+## Verify or migrate an install
+
+`pi-bolt list` should show exactly one todo provider: `git:github.com/Refueled/pi-todo`. If it still shows a local `rpiv-mono/packages/rpiv-todo` path or `npm:opensec-pi-todo`, remove that source using `pi-bolt remove <source>`. Removing the local path unregisters it; it does not delete your working tree. Restart Pi-Bolt after changing a compiled extension, then run `/todos`.
+
+Commit and push changes from your development clone, not the checkout under the agent's `git` directory. Pi-Bolt manages that checkout and may clean local edits during an update.
+
 ## One-call plans
 
 Ask the agent to track a project, or give it a checklist. The tool accepts:
